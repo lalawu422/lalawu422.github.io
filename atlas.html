@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore differences in access to scheduled bus services across Dublin’s four local authorities using Census, timetable and walking-network evidence.">
+  <title>Dublin spatial explorer | Yulin Wu</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="atlas.css">
+  <script src="local-config.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="atlas.js" defer></script>
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="main" class="atlas-page">
+    <div class="atlas-intro">
+      <div>
+        <p class="atlas-kicker">Interactive cartography</p>
+        <h1>Dublin spatial explorer</h1>
+        <p>Explore how the walk to scheduled bus service varies across Dublin.</p>
+      </div>
+      <div class="atlas-dateline"><strong>Study extent</strong>Four Dublin local authorities<br>Census 2022 · August 2026 timetable</div>
+    </div>
+    <noscript><p>JavaScript is required for interactive mapping. <a href="index.html">Visit the research portfolio</a> for the study findings.</p></noscript>
+    <div class="atlas-message" id="atlas-message" role="status">Loading Dublin’s study boundaries…</div>
+    <section class="atlas-workspace" id="atlas-workspace" hidden aria-label="Interactive map and controls">
+      <div class="atlas-tools">
+        <label class="atlas-field" for="atlas-layer">Map layer<select id="atlas-layer"></select></label>
+        <label class="atlas-field" for="atlas-authority">Local authority<select id="atlas-authority"><option value="">All Dublin</option></select></label>
+        <button type="button" id="atlas-compare" class="atlas-secondary" aria-pressed="false">Compare distances</button>
+        <button type="button" id="atlas-expand" class="atlas-secondary" aria-haspopup="dialog"><span aria-hidden="true">⛶</span> Expand map</button>
+      </div>
+      <div class="atlas-body">
+        <div class="atlas-map-column">
+          <div class="atlas-stage" id="atlas-stage">
+            <canvas id="atlas-canvas" tabindex="0" role="img" aria-label="Interactive Dublin map" aria-describedby="atlas-keys">The current map values are available in the area inspector.</canvas>
+            <div class="atlas-north" aria-hidden="true"><span>N</span><i></i></div>
+            <div class="atlas-zoom" aria-label="Map navigation">
+              <button type="button" id="atlas-in" aria-label="Zoom in" title="Zoom in">+</button>
+              <button type="button" id="atlas-out" aria-label="Zoom out" title="Zoom out">−</button>
+              <button type="button" id="atlas-fit" aria-label="Fit map to selected extent" title="Fit map to selected extent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+            </div>
+            <div class="atlas-divide" id="atlas-divide" hidden></div>
+            <div class="atlas-scale" aria-hidden="true"><span id="atlas-scale-text"></span><i id="atlas-scale-line"></i></div>
+            <span class="atlas-map-hover" id="atlas-hover" hidden></span>
+            <a class="atlas-pick" href="#atlas-detail" id="atlas-pick" hidden></a>
+          </div>
+          <div class="atlas-swipe" id="atlas-swipe" hidden>
+            <label for="atlas-divider">Distance comparison</label>
+            <div><span>Straight-line</span><input id="atlas-divider" type="range" min="0" max="100" value="50" aria-label="Position of straight-line and network distance divider"><span>Walking network</span></div>
+          </div>
+          <div class="atlas-legend" aria-label="Map legend"><div class="atlas-legend-head"><strong id="atlas-legend-title"></strong><button type="button" id="atlas-clear" hidden>Clear class filter</button></div><ul id="atlas-legend"></ul><p id="atlas-class-note"></p><p id="atlas-layer-note"></p><p class="atlas-map-credit">CSO · Tailte Éireann · NTA · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p></div>
+        </div>
+        <aside class="atlas-side" aria-label="Area inspector">
+          <div class="atlas-presets"><span class="atlas-field">Map presets</span><div id="atlas-presets"></div></div>
+          <div id="atlas-search-wrap" hidden>
+            <label class="atlas-field" for="atlas-search">Find a Small Area or electoral division</label>
+            <input id="atlas-search" type="search" placeholder="Enter a public code or division name" autocomplete="off">
+            <div class="atlas-matches" id="atlas-matches" aria-label="Matching Small Areas"></div>
+          </div>
+          <div class="atlas-detail" id="atlas-detail" aria-live="polite"></div>
+          <section class="atlas-chart" id="atlas-chart" aria-labelledby="atlas-chart-title"></section>
+          <details class="atlas-options">
+            <summary>Map display &amp; navigation</summary>
+            <label for="atlas-opacity">Layer opacity <output id="atlas-opacity-value" for="atlas-opacity">100%</output></label>
+            <input type="range" id="atlas-opacity" min="25" max="100" value="100">
+            <label class="atlas-check" id="atlas-stops-wrap" hidden><input type="checkbox" id="atlas-stops"> Show scheduled bus stops</label>
+            <label class="atlas-check" id="atlas-context-wrap" hidden><input type="checkbox" id="atlas-context"> Show offline roads, rivers and places</label>
+            <p class="atlas-context-key" id="atlas-context-key" hidden><i></i> Major road <i></i> River or canal. Zoom in for secondary roads, place names and pedestrian ways around the Terenure example.</p>
+            <p id="atlas-keys">Drag to pan. Use the zoom buttons, or focus the map and press +, − or the arrow keys. Home fits the study extent.</p>
+          </details>
+        </aside>
+      </div>
+    </section>
+    <dialog id="atlas-room" aria-label="Expanded Dublin spatial explorer"></dialog>
+    <section class="atlas-tables" id="atlas-tables" hidden aria-labelledby="atlas-table-title">
+      <div><p class="atlas-kicker">Authority comparison</p><h2 id="atlas-table-title">Distances in context</h2><p>Each median summarises Small Area representative points within one authority. The ratio is the median of the individual ratios.</p></div>
+      <div class="atlas-table-scroll" tabindex="0" role="region" aria-label="Local-authority distances, horizontally scrollable"><table><thead><tr><th scope="col">Authority</th><th scope="col">Small Areas</th><th scope="col">Straight-line</th><th scope="col">Network</th><th scope="col">Ratio</th></tr></thead><tbody id="atlas-table-body"></tbody></table></div>
+    </section>
+    <section class="atlas-notes" aria-label="Interpretation and data credits">
+      <div><h2>Reading the distances</h2><p>Both measures start at a Small Area representative point. Each finds its own nearest scheduled stop, so the two measures can end at different stops. Walking estimates follow mapped paths and include the links to the network. Individual journeys, crossing delays and service reliability can differ.</p></div>
+      <div><h2>Sources &amp; cartography</h2><p>Census 2022 boundaries and Small Area Population Statistics, Central Statistics Office and Tailte Éireann. Bus-stop and timetable inputs, National Transport Authority. Walking network © OpenStreetMap contributors. Boundaries generalised for screen display in Irish Transverse Mercator (EPSG:2157).</p><p><a href="sources.html">Study vintages, data credits and licences ↗</a></p></div>
+    </section>
+    <p class="atlas-sr" id="atlas-status" role="status"></p>
+  </main>
+  <footer id="site-footer"></footer>
+</body>
+</html>

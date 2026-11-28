@@ -1,0 +1,48 @@
+{
+  "title": "Dublin walking graph — method of making the OSM alterations",
+  "attribution": "© OpenStreetMap contributors",
+  "database_licence": "Open Data Commons Open Database License 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source": {
+    "extract": "Geofabrik Ireland and Northern Ireland, 5 August 2026",
+    "catalogue": "https://download.geofabrik.de/europe/ireland-and-northern-ireland.html",
+    "boundary_source": "CSO and Tailte Éireann Census 2022 ungeneralised Small Areas",
+    "boundary_record": "https://www.arcgis.com/home/item.html?id=70a33cbb8bd7406da0d571be28624721"
+  },
+  "scope": "This free machine-readable specification describes the OSM-only pedestrian graph used for the reported aggregate distances. Census polygons define the study extent. GTFS stops and Census origins are separate inputs used to query the graph.",
+  "construction": {
+    "extent": "Select the 2022 Small Areas for Dublin City, Dún Laoghaire–Rathdown, Fingal and South Dublin. Repair invalid geometry, project to EPSG:2157, dissolve and apply a 10,000 m outward buffer. Extract OSM data preserving complete ways and retain lines intersecting that buffer. Keep entire intersecting lines.",
+    "highway_in": [
+      "primary",
+      "primary_link",
+      "secondary",
+      "secondary_link",
+      "tertiary",
+      "tertiary_link",
+      "unclassified",
+      "residential",
+      "living_street",
+      "service",
+      "road",
+      "pedestrian",
+      "footway",
+      "path",
+      "steps",
+      "track",
+      "cycleway",
+      "bridleway",
+      "corridor"
+    ],
+    "access": "Remove area=yes and foot=no/private. Remove access=no/private unless foot is yes, designated, permissive or destination. Explode multipart line geometries. Discard empty geometries.",
+    "vertices": "In EPSG:2157, create one segment for each successive vertex pair on each line. Measure length before rounding. Keep finite positive lengths. Round endpoint x and y to two decimal places and identify equal pairs as one graph node. Do not create nodes where lines cross without a shared vertex.",
+    "edges": "Use undirected endpoint pairs. If multiple segments share the same endpoints, retain the minimum original length in metres. Store edges in both directions.",
+    "additional_features_in_osm_graph": "No surveyed street additions, corrected road geometry or non-OSM route weights. The analytical sources below are attached as temporary routing query inputs."
+  },
+  "query_method": "Use GTFS route_type 3 for 6 August 2026 after applying calendar exceptions. Restrict active stop points to the buffered extent. Attach each stop to its nearest graph node; use the shortest connector per source node, with a minimum cost of 0.01 m. Find connected components with a stop and attach each Small Area's interior representative point to the nearest node in those components. Run undirected multi-source Dijkstra via a temporary common source. Add the origin connector length. Summarise origin distances across Small Areas. NTA supplies the GTFS source under CC BY 4.0.",
+  "check": {
+    "ways": 213139,
+    "nodes": 1107893,
+    "undirected_edges": 1213245
+  },
+  "historical_note": "These instructions describe the archived filtering and graph procedure. Exact historical reruns require the dated inputs; a current rolling extract can give different results."
+}
